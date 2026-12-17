@@ -1,49 +1,23 @@
 package cesur.dam.g1;
 
-import cesur.dam.g1.model.Alumno;
-import cesur.dam.g1.model.Nota;
-import cesur.dam.g1.repository.AlumnoRepository;
-import cesur.dam.g1.repository.HibernateAlumnoRepository;
-import cesur.dam.g1.service.AlumnoService;
-
-import java.util.List;
+import cesur.dam.g1.chat.ChatConsola;
+import cesur.dam.g1.llm.GrokProvider;
+import cesur.dam.g1.llm.LlmProvider;
+import cesur.dam.g1.llm.OllamaProvider;
 
 /**
- * Aplicación de demostración de la capa de persistencia de alumnos.
+ * Aplicación de chat por consola con un modelo de lenguaje.
  */
 public class Main {
 
     /**
-     * Ejecuta la demostración: lista los alumnos y busca uno por su nombre.
+     * Crea el modelo del proveedor elegido y arranca el chat.
+     * Para usar Grok, cambia la primera línea por {@code new GrokProvider()}.
      *
      * @param args argumentos de la línea de comandos (no se usan)
      */
     static void main(String[] args) {
-        AlumnoRepository repository = new HibernateAlumnoRepository();
-        AlumnoService service = new AlumnoService(repository);
-
-        System.out.println("=== ALUMNOS ===");
-        mostrarAlumnos(service.listarTodos());
-
-        System.out.println();
-        System.out.println("=== BÚSQUEDA: Samuel ===");
-        mostrarAlumnos(service.buscarPorNombre("Samuel"));
-
-        SessionFactoryProvider.shutdown();
-    }
-
-    /**
-     * Muestra por consola los alumnos y sus notas.
-     *
-     * @param alumnos alumnos que se quieren mostrar
-     */
-    private static void mostrarAlumnos(List<Alumno> alumnos) {
-        for (Alumno alumno : alumnos) {
-            System.out.println(alumno.getId() + " - " + alumno.getNombre()
-                    + " (" + alumno.getClase() + ", " + alumno.getEmail() + ")");
-            for (Nota nota : alumno.getNotas()) {
-                System.out.println("   " + nota.getAsignatura() + ": " + nota.getValor());
-            }
-        }
+        LlmProvider provider = new OllamaProvider(); // o: new GrokProvider()
+        new ChatConsola(provider.createChatModel()).iniciar();
     }
 }

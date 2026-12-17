@@ -1,0 +1,50 @@
+# Entorno Docker para probar el ejercicio.
+#
+# Arrancar:   docker compose up -d
+# Parar:      docker compose down        (añade -v para borrar los datos)
+#
+# MySQL queda en localhost:3309 con la base de datos "ad", que es justo
+# lo que espera SessionFactoryProvider (jdbc:mysql://localhost:3309/ad).
+# Antes de ejecutar Main en IntelliJ define DB_USER y DB_PASSWORD con los
+# mismos valores que aquí (por defecto: dam / dam).
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: agente-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ad
+      MYSQL_USER: ${DB_USER:-dam}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-dam}
+      TZ: Europe/Madrid
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Opcional: LLM local para cuando se añada el agente orquestador.
+  # Arrancar con:  docker compose --profile llm up -d
+  # Descargar el modelo:  docker exec -it agente-ollama ollama pull llama3.2
+  ollama:
+    image: ollama/ollama:latest
+    container_name: agente-ollama
+    profiles: ["llm"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+volumes:
+  mysql-data:
+  ollama-data:

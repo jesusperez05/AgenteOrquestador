@@ -10,7 +10,7 @@ import org.hibernate.cfg.Configuration;
  */
 public final class SessionFactoryProvider {
 
-    private static final String DB_URL = "jdbc:mysql://localhost:3307/ad";
+    private static final String DB_URL = "jdbc:mysql://localhost:3309/ad";
 
     private static final SessionFactory SESSION_FACTORY = buildSessionFactory();
 
